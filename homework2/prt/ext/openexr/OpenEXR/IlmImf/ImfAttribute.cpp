@@ -63,7 +63,7 @@ Attribute::~Attribute () {}
 
 namespace {
 
-struct NameCompare: std::binary_function <const char *, const char *, bool>
+struct NameCompare: std::__binary_function <const char *, const char *, bool>
 {
     bool
     operator () (const char *x, const char *y) const

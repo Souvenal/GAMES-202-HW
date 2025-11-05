@@ -59,7 +59,7 @@ void Accel::build() {
     }
 
     m_root = buildRecursive(m_bbox, triangles, mesh_indices, 0);
-    printf("Octree build time: %ldms \n", duration_cast<milliseconds>(high_resolution_clock::now() - start).count());
+    printf("Octree build time: %lldms \n", duration_cast<milliseconds>(high_resolution_clock::now() - start).count());
     printf("Num nodes: %d \n", m_num_nodes);
     printf("Num leaf nodes: %d \n", m_num_leaf_nodes);
     printf("Num non-empty leaf nodes: %d \n", m_num_nonempty_leaf_nodes);

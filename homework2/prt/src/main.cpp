@@ -133,7 +133,8 @@ static void render(Scene *scene, const std::string &filename)
     });
 
     /* Enter the application main loop */
-    nanogui::mainloop(50.f);
+    // nanogui::mainloop(50.f);
+    nanogui::run();
 
     /* Shut down the user interface */
     render_thread.join();
@@ -209,7 +210,8 @@ int main(int argc, char **argv)
                 block.fromBitmap(bitmap);
                 nanogui::init();
                 NoriScreen *screen = new NoriScreen(block);
-                nanogui::mainloop();
+                // nanogui::mainloop();
+                nanogui::run();
                 delete screen;
                 nanogui::shutdown();
             }

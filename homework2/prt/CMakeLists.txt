@@ -1,5 +1,14 @@
-cmake_minimum_required (VERSION 3.2)
+cmake_minimum_required (VERSION 3.10)
 project(nori)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+if (APPLE)
+  # 设置 macOS 部署目标为合适的版本
+  set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum OS X deployment version" FORCE)
+  set(CMAKE_MACOSX_RPATH ON)
+endif()
 
 add_subdirectory(ext ext_build)
 

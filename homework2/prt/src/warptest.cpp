@@ -970,7 +970,8 @@ int main(int argc, char **argv) {
         // GUI mode
         nanogui::init();
         WarpTestScreen *screen = new WarpTestScreen();
-        nanogui::mainloop();
+        // nanogui::mainloop();
+        nanogui::run();
         delete screen;
         nanogui::shutdown();
         return 0;

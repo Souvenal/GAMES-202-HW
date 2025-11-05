@@ -42,7 +42,7 @@ namespace ProjEnv
                 exit(-1);
             }
             images[i] = std::unique_ptr<float[]>(image);
-            int index = (0 * 128 + 0) * channel;
+            // int index = (0 * 128 + 0) * channel;
             // std::cout << images[i][index + 0] << "\t" << images[i][index + 1] << "\t"
             //           << images[i][index + 2] << std::endl;
         }
@@ -116,7 +116,7 @@ namespace ProjEnv
         std::vector<Eigen::Array3f> SHCoeffiecents(SHNum);
         for (int i = 0; i < SHNum; i++)
             SHCoeffiecents[i] = Eigen::Array3f(0);
-        float sumWeight = 0;
+        // float sumWeight = 0;
         for (int i = 0; i < 6; i++)
         {
             for (int y = 0; y < height; y++)
@@ -129,9 +129,22 @@ namespace ProjEnv
                     int index = (y * width + x) * channel;
                     Eigen::Array3f Le(images[i][index + 0], images[i][index + 1],
                                       images[i][index + 2]);
+                    
+                    float pixelArea = CalcArea(static_cast<float>(x), static_cast<float>(y), width, height);
+
+                    for (int l = 0; l <= static_cast<int>(SHOrder); ++l)
+                    {
+                        for (int m = -l; m <= l; ++m)
+                        {
+                            int SHIndex = sh::GetIndex(l, m);
+                            double SHValue = sh::EvalSH(l, m, dir.cast<double>());
+                            SHCoeffiecents[SHIndex] += Le * SHValue * pixelArea;
+                        }
+                    }
                 }
             }
         }
+
         return SHCoeffiecents;
     }
 }
@@ -188,9 +201,24 @@ public:
         int width, height, channel;
         std::vector<std::unique_ptr<float[]>> images =
             ProjEnv::LoadCubemapImages(cubePath.str(), width, height, channel);
+        // Test
+        // std::vector<std::unique_ptr<float[]>> testPureColorImages(6);
+        // for (int i = 0; i < 6; i++) {
+        //     auto imageData = std::make_unique<float[]>(width * height * channel);
+        //     for (int y = 0; y < height; y++) {
+        //         for (int x = 0; x < width; x++) {
+        //             int index = (y * width + x) * channel;
+        //             imageData[index + 0] = 1.0f;  // Red
+        //             imageData[index + 1] = 0.0f;  // Green
+        //             imageData[index + 2] = 0.0f;  // Blue
+        //         }
+        //     }
+        //     testPureColorImages[i] = std::move(imageData);
+        // }
+        // auto envCoeffs = ProjEnv::PrecomputeCubemapSH<SHOrder>(testPureColorImages, width, height, channel);
         auto envCoeffs = ProjEnv::PrecomputeCubemapSH<SHOrder>(images, width, height, channel);
         m_LightCoeffs.resize(3, SHCoeffLength);
-        for (int i = 0; i < envCoeffs.size(); i++)
+        for (size_t i = 0; i < envCoeffs.size(); i++)
         {
             lightFout << (envCoeffs)[i].x() << " " << (envCoeffs)[i].y() << " " << (envCoeffs)[i].z() << std::endl;
             m_LightCoeffs.col(i) = (envCoeffs)[i];
@@ -199,28 +227,34 @@ public:
         // Projection transport
         m_TransportSHCoeffs.resize(SHCoeffLength, mesh->getVertexCount());
         fout << mesh->getVertexCount() << std::endl;
-        for (int i = 0; i < mesh->getVertexCount(); i++)
+        for (uint32_t i = 0; i < mesh->getVertexCount(); i++)
         {
             const Point3f &v = mesh->getVertexPositions().col(i);
             const Normal3f &n = mesh->getVertexNormals().col(i);
             auto shFunc = [&](double phi, double theta) -> double {
                 Eigen::Array3d d = sh::ToVector(phi, theta);
                 const auto wi = Vector3f(d.x(), d.y(), d.z());
+                double cosTheta = std::max(0.0, static_cast<double>(n.normalized().dot(wi.normalized())));
                 if (m_Type == Type::Unshadowed)
                 {
                     // TODO: here you need to calculate unshadowed transport term of a given direction
                     // TODO: 此处你需要计算给定方向下的unshadowed传输项球谐函数值
-                    return 0;
+                    return cosTheta / M_PI;
                 }
                 else
                 {
                     // TODO: here you need to calculate shadowed transport term of a given direction
                     // TODO: 此处你需要计算给定方向下的shadowed传输项球谐函数值
-                    return 0;
+                    Ray3f shadowRay(v, wi);
+                    bool visibility = scene->rayIntersect(shadowRay);
+                    if (!visibility)
+                        return 0.0;
+                    else
+                        return cosTheta / M_PI;
                 }
             };
             auto shCoeff = sh::ProjectFunction(SHOrder, shFunc, m_SampleCount);
-            for (int j = 0; j < shCoeff->size(); j++)
+            for (size_t j = 0; j < shCoeff->size(); j++)
             {
                 m_TransportSHCoeffs.col(i).coeffRef(j) = (*shCoeff)[j];
             }
@@ -231,7 +265,7 @@ public:
         }
 
         // Save in face format
-        for (int f = 0; f < mesh->getTriangleCount(); f++)
+        for (uint32_t f = 0; f < mesh->getTriangleCount(); f++)
         {
             const MatrixXu &F = mesh->getIndices();
             uint32_t idx0 = F(0, f), idx1 = F(1, f), idx2 = F(2, f);
@@ -255,7 +289,7 @@ public:
                   << " to: " << transPath.str() << std::endl;
     }
 
-    Color3f Li(const Scene *scene, Sampler *sampler, const Ray3f &ray) const
+    Color3f Li(const Scene *scene, Sampler *sampler, const Ray3f &ray) const  override
     {
         Intersection its;
         if (!scene->rayIntersect(ray, its))
@@ -282,7 +316,7 @@ public:
         return c;
     }
 
-    std::string toString() const
+    std::string toString() const override
     {
         return "PRTIntegrator[]";
     }
