@@ -57,6 +57,19 @@ class WebGLRenderer {
                             this.meshes[i].shader.program.uniforms[k],
                             false,
                             cameraModelMatrix);
+                    } else if (k == 'uPrecomputeL') {
+                        const rawData = precomputeL[guiParams.envmapId];
+                        const precomputeLArray = new Float32Array(9 * 3);
+                        
+                        for (let row = 0; row < 9; row++) {
+                            for (let col = 0; col < 3; col++) {
+                                precomputeLArray[col * 9 + row] = rawData[row][col];
+                            }
+                        }
+                        gl.uniformMatrix3fv(
+                            this.meshes[i].shader.program.uniforms[k],
+                            false,
+                            precomputeLArray);
                     }
 
                     // Bonus - Fast Spherical Harmonic Rotation

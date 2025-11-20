@@ -8,9 +8,7 @@ uniform mat4 uModelMatrix;
 uniform mat4 uViewMatrix;
 uniform mat4 uProjectionMatrix;
 
-uniform mat3 uPrecomputeLR;
-uniform mat3 uPrecomputeLG;
-uniform mat3 uPrecomputeLB;
+uniform mat3 uPrecomputeL[3];
 
 varying highp vec2 vTextureCoord;
 varying highp vec3 vFragPos;
@@ -33,7 +31,7 @@ void main(void) {
   gl_Position = uProjectionMatrix * uViewMatrix * uModelMatrix *
                 vec4(aVertexPosition, 1.0);
 
-  vColor = vec3(L_dot_LT(uPrecomputeLR, aPrecomputeLT),
-               L_dot_LT(uPrecomputeLG, aPrecomputeLT),
-               L_dot_LT(uPrecomputeLB, aPrecomputeLT));
+  vColor = vec3(L_dot_LT(uPrecomputeL[0], aPrecomputeLT),
+               L_dot_LT(uPrecomputeL[1], aPrecomputeLT),
+               L_dot_LT(uPrecomputeL[2], aPrecomputeLT));
 }

@@ -189,7 +189,6 @@ public:
 
     virtual void preprocess(const Scene *scene) override
     {
-
         // Here only compute one mesh
         const auto mesh = scene->getMeshes()[0];
         // Projection environment
@@ -201,21 +200,6 @@ public:
         int width, height, channel;
         std::vector<std::unique_ptr<float[]>> images =
             ProjEnv::LoadCubemapImages(cubePath.str(), width, height, channel);
-        // Test
-        // std::vector<std::unique_ptr<float[]>> testPureColorImages(6);
-        // for (int i = 0; i < 6; i++) {
-        //     auto imageData = std::make_unique<float[]>(width * height * channel);
-        //     for (int y = 0; y < height; y++) {
-        //         for (int x = 0; x < width; x++) {
-        //             int index = (y * width + x) * channel;
-        //             imageData[index + 0] = 1.0f;  // Red
-        //             imageData[index + 1] = 0.0f;  // Green
-        //             imageData[index + 2] = 0.0f;  // Blue
-        //         }
-        //     }
-        //     testPureColorImages[i] = std::move(imageData);
-        // }
-        // auto envCoeffs = ProjEnv::PrecomputeCubemapSH<SHOrder>(testPureColorImages, width, height, channel);
         auto envCoeffs = ProjEnv::PrecomputeCubemapSH<SHOrder>(images, width, height, channel);
         m_LightCoeffs.resize(3, SHCoeffLength);
         for (size_t i = 0; i < envCoeffs.size(); i++)
@@ -246,11 +230,8 @@ public:
                     // TODO: here you need to calculate shadowed transport term of a given direction
                     // TODO: 此处你需要计算给定方向下的shadowed传输项球谐函数值
                     Ray3f shadowRay(v, wi);
-                    bool visibility = scene->rayIntersect(shadowRay);
-                    if (!visibility)
-                        return 0.0;
-                    else
-                        return cosTheta / M_PI;
+                    bool visibility = !scene->rayIntersect(shadowRay);
+                    return visibility ? cosTheta / M_PI: 0.0;
                 }
             };
             auto shCoeff = sh::ProjectFunction(SHOrder, shFunc, m_SampleCount);
@@ -309,11 +290,12 @@ public:
         // TODO: you need to delete the following four line codes after finishing your calculation to SH,
         //       we use it to visualize the normals of model for debug.
         // TODO: 在完成了球谐系数计算后，你需要删除下列四行，这四行代码的作用是用来可视化模型法线
-        if (c.isZero()) {
-            auto n_ = its.shFrame.n.cwiseAbs();
-            return Color3f(n_.x(), n_.y(), n_.z());
-        }
+        // if (c.isZero()) {
+        //     auto n_ = its.shFrame.n.cwiseAbs();
+        //     return Color3f(n_.x(), n_.y(), n_.z());
+        // }
         return c;
+
     }
 
     std::string toString() const override

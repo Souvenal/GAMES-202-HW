@@ -6,6 +6,7 @@ var envmap = [
 	'assets/cubemap/GraceCathedral',
 	'assets/cubemap/Indoor',
 	'assets/cubemap/Skybox',
+	'assets/cubemap/CornellBox'
 ];
 
 var guiParams = {
@@ -66,8 +67,8 @@ async function GAMES202Main() {
 
 	// Add shapes
 	let skyBoxTransform = setTransform(0, 50, 50, 150, 150, 150);
-	let boxTransform = setTransform(0, 0, 0, 200, 200, 200);
-	let box2Transform = setTransform(0, -10, 0, 20, 20, 20);
+	let boxTransform = setTransform(30, 0, 0, 50, 50, 50);
+	let box2Transform = setTransform(-30, 0, 0, 20, 20, 20);
 
 	for (let i = 0; i < envmap.length; i++) {
 		let urls = [
@@ -120,7 +121,7 @@ async function GAMES202Main() {
 	function createGUI() {
 		const gui = new dat.gui.GUI();
 		const panelModel = gui.addFolder('Switch Environemtn Map');
-		panelModel.add(guiParams, 'envmapId', { 'GraceGathedral': 0, 'Indoor': 1, 'Skybox': 2 }).name('Envmap Name');
+		panelModel.add(guiParams, 'envmapId', { 'GraceGathedral': 0, 'Indoor': 1, 'Skybox': 2, 'CornellBox': 3 }).name('Envmap Name');
 		panelModel.open();
 	}
 

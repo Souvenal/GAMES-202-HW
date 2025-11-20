@@ -1,12 +1,8 @@
 class PRTMaterial extends Material {
 
     constructor(vertexShader, fragmentShader) {
-        let PrecomputeLRGB = getMat3ValueFromRGB(precomputeL[guiParams.envmapId]);
-
         super({
-            'uPrecomputeLR': { type: 'updatedInRealTime', value: PrecomputeLRGB[0] },
-            'uPrecomputeLG': { type: 'updatedInRealTime', value: PrecomputeLRGB[1] },
-            'uPrecomputeLB': { type: 'updatedInRealTime', value: PrecomputeLRGB[2] }
+            'uPrecomputeL': { type: 'precomputedL', value: null },
         }, [
             'aPrecomputeLT'
         ], vertexShader, fragmentShader, null);

@@ -5,7 +5,7 @@ async function loadShaderFile(filename) {
 
         loader.load(filename, (data) => {
             resolve(data);
-            //console.log(data);
+            // console.log(data);
         });
     });
 }
